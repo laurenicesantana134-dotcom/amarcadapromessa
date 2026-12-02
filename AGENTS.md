@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep appointment status changes in the account screen's shared handler, checking the write result before reloading both lists so personal and owner views remain consistent.

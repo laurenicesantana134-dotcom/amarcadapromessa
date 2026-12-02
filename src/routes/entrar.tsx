@@ -14,6 +14,8 @@ export const Route = createFileRoute("/entrar")({
       { name: "description", content: "Crie seu cadastro com nome, apelido e WhatsApp ou entre na sua conta." },
       { property: "og:title", content: "Entrar — A Marca da Promessa" },
       { property: "og:description", content: "Crie seu cadastro ou entre na sua conta." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   validateSearch: (s: Record<string, unknown>): { modo?: "entrar" | "cadastro" } =>

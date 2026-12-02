@@ -17,6 +17,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Corte, barba e acabamento na navalha. Agende seu horário online em menos de um minuto." },
       { property: "og:title", content: "Barbearia A Marca da Promessa" },
       { property: "og:description", content: "Corte, barba, prótese capilar e acabamento na navalha. Agende online." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: OG },
       { name: "twitter:image", content: OG },
     ],

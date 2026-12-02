@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, CheckCircle2, Crown, KeyRound, LogOut, UserPlus, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import { useAuth, soDigitos } from "@/hooks/useAuth";
 import { brl } from "@/lib/barbearia";
 import type { Tables } from "@/integrations/supabase/types";
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/conta")({
       { name: "description", content: "Seus dados, agendamentos e área do dono da barbearia." },
       { property: "og:title", content: "Minha conta — A Marca da Promessa" },
       { property: "og:description", content: "Seus dados, agendamentos e área do dono." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Conta,
@@ -37,6 +40,8 @@ function Conta() {
   const [meus, setMeus] = useState<Agendamento[]>([]);
   const [agenda, setAgenda] = useState<Agendamento[]>([]);
   const [obs, setObs] = useState<Record<string, string>>({});
+  const [alterando, setAlterando] = useState<string | null>(null);
+  const [erroAgendamento, setErroAgendamento] = useState<string | null>(null);
 
   const carregarDonos = async () => {
     const { data: r } = await supabase.from("user_roles").select("user_id,ativo").eq("role", "dono");
@@ -79,8 +84,22 @@ function Conta() {
   };
 
   const mudarStatus = async (a: Agendamento, status: string) => {
-    await supabase.from("agendamentos").update({ status }).eq("id", a.id);
-    carregarAgendamentos();
+    if (alterando) return;
+    if (status === "cancelado" && !window.confirm("Cancelar este agendamento?")) return;
+    setAlterando(a.id);
+    setErroAgendamento(null);
+    try {
+      const { data, error } = await supabase.from("agendamentos").update({ status }).eq("id", a.id).select("id");
+      if (error || !data?.length) {
+        setErroAgendamento("Não foi possível alterar o agendamento. Tente novamente.");
+        return;
+      }
+      await carregarAgendamentos();
+    } catch {
+      setErroAgendamento("Não foi possível alterar o agendamento. Verifique sua conexão e tente novamente.");
+    } finally {
+      setAlterando(null);
+    }
   };
 
   const salvarObs = async (a: Agendamento) => {
@@ -99,12 +118,17 @@ function Conta() {
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${a.status === "agendado" ? "bg-gold-soft text-primary" : "bg-card text-muted-foreground"}`}>{rotuloStatus[a.status] ?? a.status}</span>
       </div>
+      {!gerenciar && a.status === "agendado" && (
+        <Button type="button" variant="outline" size="sm" disabled={alterando !== null} onClick={() => mudarStatus(a, "cancelado")} className="mt-3">
+          <XCircle /> {alterando === a.id ? "Cancelando…" : "Cancelar agendamento"}
+        </Button>
+      )}
       {gerenciar && (
         <div className="mt-3 space-y-2">
           {a.status === "agendado" && (
             <div className="flex gap-2">
-              <button onClick={() => mudarStatus(a, "concluido")} className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 px-4 py-2 text-xs font-semibold text-primary"><CheckCircle2 className="h-3.5 w-3.5" /> Concluído</button>
-              <button onClick={() => mudarStatus(a, "cancelado")} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs font-semibold text-muted-foreground"><XCircle className="h-3.5 w-3.5" /> Cancelar</button>
+              <Button variant="outline" size="sm" disabled={alterando !== null} onClick={() => mudarStatus(a, "concluido")}><CheckCircle2 /> Concluído</Button>
+              <Button variant="outline" size="sm" disabled={alterando !== null} onClick={() => mudarStatus(a, "cancelado")}><XCircle /> {alterando === a.id ? "Cancelando…" : "Cancelar"}</Button>
             </div>
           )}
           <div className="flex gap-2">
@@ -127,6 +151,7 @@ function Conta() {
           <p className="mt-1"><span className="text-muted-foreground">WhatsApp:</span> {perfil.whatsapp}</p>
         </div>
 
+        {erroAgendamento && <p role="alert" className="mt-4 text-sm text-destructive">{erroAgendamento}</p>}
         <section className="mt-8 rounded-2xl border border-border bg-card p-6">
           <h2 className="flex items-center gap-2 text-3xl"><CalendarDays className="h-5 w-5 text-primary" /> Meus agendamentos</h2>
           {!meus.length && <p className="mt-3 text-sm text-muted-foreground">Você ainda não tem agendamentos.</p>}

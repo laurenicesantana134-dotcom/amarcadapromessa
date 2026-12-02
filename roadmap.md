@@ -1,5 +1,8 @@
 # Roadmap — Atualização atual
 
+- [x] Adicionar cancelamento em Meus agendamentos para clientes e donos; testes de interação aprovados
+- [x] Esclarecer envio da alteração à Vercel (depende da sincronização GitHub e implantação automática; não verificada nesta sessão)
+
 - [x] Aplicar grade 07:00–18:00 com slots de 1h (ter–dom, almoço 12–13) em barbearia.ts + testes
 - [x] Chave ativar/desativar dono: coluna `ativo` em user_roles, has_role atualizado, política de UPDATE, botão em Minha conta
 - [x] Painel do dono em Minha conta: agenda completa, concluir/cancelar/observação

@@ -15,6 +15,8 @@ export const Route = createFileRoute("/agendar")({
       { name: "description", content: "Escolha serviço, dia e horário e reserve sua cadeira." },
       { property: "og:title", content: "Agendar horário — A Marca da Promessa" },
       { property: "og:description", content: "Escolha serviço, dia e horário e reserve sua cadeira." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Agendar,
