@@ -30,6 +30,7 @@ export type Database = {
           servico_nome: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           cliente_nome: string
@@ -71,6 +72,7 @@ export type Database = {
           nome: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           apelido: string
           created_at?: string
@@ -97,6 +99,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -125,6 +128,7 @@ export type Database = {
           tipo: string
           wa_id: string | null
         }
+        ComputedFields: never
         Insert: {
           agendamento_id?: string | null
           created_at?: string
@@ -154,17 +158,18 @@ export type Database = {
           delivery_id: string
           event: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           processing_error: string | null
           received_at: string
           tentativas: number
         }
+        ComputedFields: never
         Insert: {
           delivery_id: string
           event: string
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at?: string | null
           processing_error?: string | null
           received_at?: string
@@ -174,7 +179,7 @@ export type Database = {
           delivery_id?: string
           event?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           processing_error?: string | null
           received_at?: string
