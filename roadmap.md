@@ -1,5 +1,7 @@
 # Roadmap — Atualização atual
 
+- [x] Aviso de migração na página inicial e login apenas no endereço antigo, com link para o novo site; testes aprovados e exibição/destino verificados em celular e computador com endereços simulados
+
 - [x] Adicionar cancelamento em Meus agendamentos para clientes e donos; testes de interação aprovados
 - [x] Esclarecer envio da alteração à Vercel (depende da sincronização GitHub e implantação automática; não verificada nesta sessão)
 
