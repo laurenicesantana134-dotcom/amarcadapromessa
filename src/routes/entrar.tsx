@@ -3,7 +3,6 @@ import { useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
-import { AvisoMigracao } from "@/components/AvisoMigracao";
 import { emailDoWhats, soDigitos } from "@/hooks/useAuth";
 import { CampoNascimento, nascParaISO, type Nasc } from "@/components/CampoNascimento";
 import { notificarCadastro } from "@/lib/notificacoes.functions";
@@ -72,7 +71,6 @@ function Entrar() {
   return (
     <div className="min-h-screen">
       <Header />
-      <AvisoMigracao />
       <main className="mx-auto max-w-md px-5 py-14">
         <h1 className="text-5xl">{modo === "cadastro" ? "Criar cadastro" : "Entrar"}</h1>
         <div className="mt-6 grid grid-cols-2 rounded-full border border-border p-1 text-sm">

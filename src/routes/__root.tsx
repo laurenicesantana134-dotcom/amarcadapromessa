@@ -8,11 +8,13 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Aniversario } from "../components/Aniversario";
+import { AvisoMigracao } from "../components/AvisoMigracao";
+import { mostrarAvisoMigracao } from "../lib/migracao";
 
 function NotFoundComponent() {
   return (
@@ -119,6 +121,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const [bloqueado, setBloqueado] = useState(false);
+
+  useEffect(() => {
+    setBloqueado(mostrarAvisoMigracao(window.location.hostname));
+  }, []);
+
+  if (bloqueado) {
+    return <AvisoMigracao />;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

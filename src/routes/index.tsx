@@ -6,7 +6,6 @@ import interior from "@/assets/interior.jpg";
 import logo from "@/assets/logo.jpg";
 import { Header, WhatsFab } from "@/components/Header";
 import { InstalarApp } from "@/components/InstalarApp";
-import { AvisoMigracao } from "@/components/AvisoMigracao";
 import { SERVICOS, FUNCIONAMENTO, brl, dur, waLink } from "@/lib/barbearia";
 
 const OG = "https://amarcadapromessa.lovable.app/og-logo.jpg";
@@ -38,7 +37,6 @@ function Index() {
   return (
     <div className="min-h-screen">
       <Header />
-      <AvisoMigracao />
       <section className="relative flex min-h-[85vh] items-center overflow-hidden">
         <img src={hero} alt="Barbeiro fazendo a barba de um cliente com navalha" className="absolute inset-0 h-full w-full object-cover object-[70%_center]" />
         <div className="absolute inset-0 bg-gradient-side" />
