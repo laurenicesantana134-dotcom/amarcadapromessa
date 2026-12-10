@@ -79,7 +79,7 @@ function Entrar() {
         let { error } = await supabase.auth.signInWithPassword({ email: emailDoWhats(f.whatsapp), password: f.senha });
         // Senhas definidas pela recuperação usam um prefixo técnico invisível,
         // mantendo os quatro dígitos como senha que o cliente digita.
-        if (error && /^\\d{4}$/.test(f.senha)) {
+        if (error && /^\d{4}$/.test(f.senha)) {
           const tentativaInterna = await supabase.auth.signInWithPassword({ email: emailDoWhats(f.whatsapp), password: `MP${f.senha}` });
           error = tentativaInterna.error;
         }
