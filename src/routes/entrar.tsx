@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { emailDoWhats, soDigitos } from "@/hooks/useAuth";
 import { CampoNascimento, nascParaISO, type Nasc } from "@/components/CampoNascimento";
 import { notificarCadastro } from "@/lib/notificacoes.functions";
+import { recuperarSenhaPorWhats } from "@/lib/recuperacao-senha.functions";
 
 export const Route = createFileRoute("/entrar")({
   head: () => ({
@@ -35,18 +36,32 @@ const input = "w-full rounded-xl border border-input bg-card px-4 py-3 outline-n
 function Entrar() {
   const navigate = useNavigate();
   const busca = Route.useSearch();
-  const [modo, setModo] = useState<"entrar" | "cadastro">(busca.modo ?? "cadastro");
+  const [modo, setModo] = useState<"entrar" | "cadastro" | "recuperar">(busca.modo ?? "cadastro");
   const [f, setF] = useState({ nome: "", apelido: "", whatsapp: "", senha: "" });
   const [nasc, setNasc] = useState<Nasc>({ dia: "", mes: "", ano: "" });
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
   const [enviando, setEnviando] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro("");
+    setSucesso("");
     setEnviando(true);
     try {
+      if (modo === "recuperar") {
+        const whatsapp = soDigitos(f.whatsapp);
+        if (whatsapp.length < 10 || whatsapp.length > 13) {
+          setErro("Informe o WhatsApp cadastrado com DDD.");
+          return;
+        }
+        await recuperarSenhaPorWhats({ data: { whatsapp } });
+        setSucesso("Para simplificar seu acesso, a plataforma gerou uma nova senha: ela corresponde aos quatro últimos números do WhatsApp cadastrado. Use esses quatro números no próximo login.");
+        setModo("entrar");
+        setF((atual) => ({ ...atual, senha: "" }));
+        return;
+      }
       if (modo === "cadastro") {
         const r = cadastroSchema.safeParse(f);
         if (!r.success) { setErro(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
@@ -61,7 +76,13 @@ function Entrar() {
         if (error) { setErro(error.message.includes("registered") ? "Esse WhatsApp já tem cadastro. Use Entrar." : error.message); return; }
         notificarCadastro().catch(() => {});
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: emailDoWhats(f.whatsapp), password: f.senha });
+        let { error } = await supabase.auth.signInWithPassword({ email: emailDoWhats(f.whatsapp), password: f.senha });
+        // Senhas definidas pela recuperação usam um prefixo técnico invisível,
+        // mantendo os quatro dígitos como senha que o cliente digita.
+        if (error && /^\\d{4}$/.test(f.senha)) {
+          const tentativaInterna = await supabase.auth.signInWithPassword({ email: emailDoWhats(f.whatsapp), password: `MP${f.senha}` });
+          error = tentativaInterna.error;
+        }
         if (error) { setErro("WhatsApp ou senha incorretos."); return; }
       }
       navigate({ to: "/conta" });
@@ -72,10 +93,10 @@ function Entrar() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-md px-5 py-14">
-        <h1 className="text-5xl">{modo === "cadastro" ? "Criar cadastro" : "Entrar"}</h1>
+        <h1 className="text-5xl">{modo === "cadastro" ? "Criar cadastro" : modo === "recuperar" ? "Recuperar senha" : "Entrar"}</h1>
         <div className="mt-6 grid grid-cols-2 rounded-full border border-border p-1 text-sm">
           {(["cadastro", "entrar"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => { setModo(m); setErro(""); }} className={`rounded-full py-2 font-semibold ${modo === m ? "bg-gradient-gold text-primary-foreground" : "text-muted-foreground"}`}>
+            <button key={m} type="button" onClick={() => { setModo(m); setErro(""); setSucesso(""); }} className={`rounded-full py-2 font-semibold ${modo === m ? "bg-gradient-gold text-primary-foreground" : "text-muted-foreground"}`}>
               {m === "cadastro" ? "Criar cadastro" : "Já tenho conta"}
             </button>
           ))}
@@ -89,10 +110,14 @@ function Entrar() {
             </>
           )}
           <input className={input} placeholder="WhatsApp com DDD" inputMode="tel" value={f.whatsapp} onChange={set("whatsapp")} />
-          <input className={input} placeholder="Senha" type="password" value={f.senha} onChange={set("senha")} />
+          {modo !== "recuperar" && <input className={input} placeholder="Senha" type="password" value={f.senha} onChange={set("senha")} />}
           {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {sucesso && <p role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-foreground">{sucesso}</p>}
+          {modo === "entrar" && <button type="button" onClick={() => { setModo("recuperar"); setErro(""); setSucesso(""); setF((atual) => ({ ...atual, senha: "" })); }} className="text-sm font-medium text-primary underline underline-offset-4">Esqueci minha senha</button>}
+          {modo === "recuperar" && <p className="text-sm text-muted-foreground">Informe o mesmo WhatsApp usado no cadastro. A senha será redefinida para os quatro últimos números desse telefone.</p>}
+          {modo === "recuperar" && <button type="button" onClick={() => { setModo("entrar"); setErro(""); setSucesso(""); }} className="text-sm text-muted-foreground underline underline-offset-4">Voltar para entrar</button>}
           <button disabled={enviando} className="w-full rounded-full bg-gradient-gold px-7 py-4 font-semibold text-primary-foreground shadow-gold disabled:opacity-50">
-            {enviando ? "Aguarde..." : modo === "cadastro" ? "Criar cadastro" : "Entrar"}
+            {enviando ? "Aguarde..." : modo === "cadastro" ? "Criar cadastro" : modo === "recuperar" ? "Redefinir minha senha" : "Entrar"}
           </button>
         </form>
       </main>
