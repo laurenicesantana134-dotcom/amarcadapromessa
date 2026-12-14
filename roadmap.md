@@ -12,3 +12,6 @@
 - [x] Webhook do WhatsApp (/api/public/whatsapp/webhook)
 - [x] Rodar testes e verificar o site no navegador
 - [ ] Conectar WhatsApp da barbearia (bloqueado: depende do usuário concluir o cartão de conexão)
+
+- [x] Diagnosticar recuperação na Vercel: credencial de servidor ausente e erro não tratado; corrigir aviso, impedir redefinição pública sem identidade confirmada e testar encaminhamento ao WhatsApp (6 testes aprovados; celular/computador verificados na prévia).
+- [ ] Concluir redefinição verificada: aguarda escolha da proprietária sobre confirmação de identidade e configuração correspondente; atualização na Vercel ainda depende da implantação pelo GitHub.

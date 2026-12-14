@@ -7,6 +7,9 @@ import { emailDoWhats, soDigitos } from "@/hooks/useAuth";
 import { CampoNascimento, nascParaISO, type Nasc } from "@/components/CampoNascimento";
 import { notificarCadastro } from "@/lib/notificacoes.functions";
 import { recuperarSenhaPorWhats } from "@/lib/recuperacao-senha.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { waLink } from "@/lib/barbearia";
 
 export const Route = createFileRoute("/entrar")({
   head: () => ({
@@ -35,6 +38,7 @@ const input = "w-full rounded-xl border border-input bg-card px-4 py-3 outline-n
 
 function Entrar() {
   const navigate = useNavigate();
+  const recuperarSenha = useServerFn(recuperarSenhaPorWhats);
   const busca = Route.useSearch();
   const [modo, setModo] = useState<"entrar" | "cadastro" | "recuperar">(busca.modo ?? "cadastro");
   const [f, setF] = useState({ nome: "", apelido: "", whatsapp: "", senha: "" });
@@ -56,10 +60,8 @@ function Entrar() {
           setErro("Informe o WhatsApp cadastrado com DDD.");
           return;
         }
-        await recuperarSenhaPorWhats({ data: { whatsapp } });
-        setSucesso("Para simplificar seu acesso, a plataforma gerou uma nova senha: ela corresponde aos quatro últimos números do WhatsApp cadastrado. Use esses quatro números no próximo login.");
-        setModo("entrar");
-        setF((atual) => ({ ...atual, senha: "" }));
+        const resultado = await recuperarSenha({ data: { whatsapp } });
+        if (!resultado.ok) setErro(resultado.message);
         return;
       }
       if (modo === "cadastro") {
@@ -86,6 +88,10 @@ function Entrar() {
         if (error) { setErro("WhatsApp ou senha incorretos."); return; }
       }
       navigate({ to: "/conta" });
+    } catch {
+      setErro(modo === "recuperar"
+        ? "Não foi possível recuperar o acesso agora. Tente novamente ou peça ajuda ao profissional pelo WhatsApp."
+        : "Não foi possível entrar em contato com a plataforma. Tente novamente.");
     } finally { setEnviando(false); }
   };
 
@@ -111,14 +117,19 @@ function Entrar() {
           )}
           <input className={input} placeholder="WhatsApp com DDD" inputMode="tel" value={f.whatsapp} onChange={set("whatsapp")} />
           {modo !== "recuperar" && <input className={input} placeholder="Senha" type="password" value={f.senha} onChange={set("senha")} />}
-          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
           {sucesso && <p role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-foreground">{sucesso}</p>}
-          {modo === "entrar" && <button type="button" onClick={() => { setModo("recuperar"); setErro(""); setSucesso(""); setF((atual) => ({ ...atual, senha: "" })); }} className="text-sm font-medium text-primary underline underline-offset-4">Esqueci minha senha</button>}
-          {modo === "recuperar" && <p className="text-sm text-muted-foreground">Informe o mesmo WhatsApp usado no cadastro. A senha será redefinida para os quatro últimos números desse telefone.</p>}
-          {modo === "recuperar" && <button type="button" onClick={() => { setModo("entrar"); setErro(""); setSucesso(""); }} className="text-sm text-muted-foreground underline underline-offset-4">Voltar para entrar</button>}
-          <button disabled={enviando} className="w-full rounded-full bg-gradient-gold px-7 py-4 font-semibold text-primary-foreground shadow-gold disabled:opacity-50">
+          {modo === "entrar" && <Button type="button" variant="link" onClick={() => { setModo("recuperar"); setErro(""); setSucesso(""); setF((atual) => ({ ...atual, senha: "" })); }} className="px-0">Esqueci minha senha</Button>}
+          {modo === "recuperar" && <>
+            <p className="text-sm text-muted-foreground">Informe o WhatsApp usado no cadastro. A recuperação precisa de confirmação de identidade pelo profissional.</p>
+            <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3 text-center">
+              <a href={waLink(`Olá! Preciso de ajuda para recuperar meu acesso à A Marca da Promessa. Meu WhatsApp de cadastro é ${soDigitos(f.whatsapp)}.`)} target="_blank" rel="noopener noreferrer">Pedir ajuda pelo WhatsApp</a>
+            </Button>
+            <Button type="button" variant="link" onClick={() => { setModo("entrar"); setErro(""); setSucesso(""); }} className="px-0 text-muted-foreground">Voltar para entrar</Button>
+          </>}
+          <Button type="submit" disabled={enviando} className="h-auto w-full rounded-full bg-gradient-gold px-7 py-4 font-semibold text-primary-foreground shadow-gold disabled:opacity-50">
             {enviando ? "Aguarde..." : modo === "cadastro" ? "Criar cadastro" : modo === "recuperar" ? "Redefinir minha senha" : "Entrar"}
-          </button>
+          </Button>
         </form>
       </main>
     </div>
