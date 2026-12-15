@@ -128,7 +128,7 @@ function Entrar() {
           {modo === "recuperar" && <>
             <p className="text-sm text-muted-foreground">Informe o mesmo WhatsApp usado no cadastro. A plataforma redefinirá sua senha para os quatro últimos números desse WhatsApp.</p>
             <Button type="button" variant="link" onClick={() => { setModo("entrar"); setErro(""); setSucesso(""); }} className="px-0 text-muted-foreground">Voltar para entrar</Button>
-          </>}>}
+          </>}}
           <Button type="submit" disabled={enviando} className="h-auto w-full rounded-full bg-gradient-gold px-7 py-4 font-semibold text-primary-foreground shadow-gold disabled:opacity-50">
             {enviando ? "Aguarde..." : modo === "cadastro" ? "Criar cadastro" : modo === "recuperar" ? "Redefinir minha senha" : "Entrar"}
           </Button>
