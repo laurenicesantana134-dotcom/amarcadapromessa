@@ -9,7 +9,6 @@ import { notificarCadastro } from "@/lib/notificacoes.functions";
 import { recuperarSenhaPorWhats } from "@/lib/recuperacao-senha.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { waLink } from "@/lib/barbearia";
 
 export const Route = createFileRoute("/entrar")({
   head: () => ({
@@ -96,7 +95,7 @@ function Entrar() {
       navigate({ to: "/conta" });
     } catch {
       setErro(modo === "recuperar"
-        ? "Não foi possível recuperar o acesso agora. Tente novamente ou peça ajuda ao profissional pelo WhatsApp."
+        ? "Não foi possível redefinir sua senha agora. Confira o WhatsApp informado e tente novamente em alguns instantes."
         : "Não foi possível entrar em contato com a plataforma. Tente novamente.");
     } finally { setEnviando(false); }
   };
@@ -127,12 +126,9 @@ function Entrar() {
           {sucesso && <p role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-foreground">{sucesso}</p>}
           {modo === "entrar" && <Button type="button" variant="link" onClick={() => { setModo("recuperar"); setErro(""); setSucesso(""); setF((atual) => ({ ...atual, senha: "" })); }} className="px-0">Esqueci minha senha</Button>}
           {modo === "recuperar" && <>
-            <p className="text-sm text-muted-foreground">Informe o mesmo WhatsApp usado no cadastro. Se o número estiver correto, sua nova senha será formada pelos quatro últimos números dele.</p>
-            <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3 text-center">
-              <a href={waLink(`Olá! Preciso de ajuda para recuperar meu acesso à A Marca da Promessa. Meu WhatsApp de cadastro é ${soDigitos(f.whatsapp)}.`)} target="_blank" rel="noopener noreferrer">Pedir ajuda pelo WhatsApp</a>
-            </Button>
+            <p className="text-sm text-muted-foreground">Informe o mesmo WhatsApp usado no cadastro. A plataforma redefinirá sua senha para os quatro últimos números desse WhatsApp.</p>
             <Button type="button" variant="link" onClick={() => { setModo("entrar"); setErro(""); setSucesso(""); }} className="px-0 text-muted-foreground">Voltar para entrar</Button>
-          </>}
+          </>}>}
           <Button type="submit" disabled={enviando} className="h-auto w-full rounded-full bg-gradient-gold px-7 py-4 font-semibold text-primary-foreground shadow-gold disabled:opacity-50">
             {enviando ? "Aguarde..." : modo === "cadastro" ? "Criar cadastro" : modo === "recuperar" ? "Redefinir minha senha" : "Entrar"}
           </Button>
