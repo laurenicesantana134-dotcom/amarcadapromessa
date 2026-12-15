@@ -61,7 +61,13 @@ function Entrar() {
           return;
         }
         const resultado = await recuperarSenha({ data: { whatsapp } });
-        if (!resultado.ok) setErro(resultado.message);
+        if (!resultado.ok) {
+          setErro(resultado.message);
+        } else {
+          setSucesso("Sua senha foi redefinida! Para entrar, use os quatro últimos números do WhatsApp cadastrado.");
+          setModo("entrar");
+          setF((atual) => ({ ...atual, senha: "" }));
+        }
         return;
       }
       if (modo === "cadastro") {
@@ -121,7 +127,7 @@ function Entrar() {
           {sucesso && <p role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-foreground">{sucesso}</p>}
           {modo === "entrar" && <Button type="button" variant="link" onClick={() => { setModo("recuperar"); setErro(""); setSucesso(""); setF((atual) => ({ ...atual, senha: "" })); }} className="px-0">Esqueci minha senha</Button>}
           {modo === "recuperar" && <>
-            <p className="text-sm text-muted-foreground">Informe o WhatsApp usado no cadastro. A recuperação precisa de confirmação de identidade pelo profissional.</p>
+            <p className="text-sm text-muted-foreground">Informe o mesmo WhatsApp usado no cadastro. Se o número estiver correto, sua nova senha será formada pelos quatro últimos números dele.</p>
             <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3 text-center">
               <a href={waLink(`Olá! Preciso de ajuda para recuperar meu acesso à A Marca da Promessa. Meu WhatsApp de cadastro é ${soDigitos(f.whatsapp)}.`)} target="_blank" rel="noopener noreferrer">Pedir ajuda pelo WhatsApp</a>
             </Button>
