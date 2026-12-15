@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 export const recuperarSenhaPorWhats = createServerFn({ method: "POST" })
   .inputValidator((input: { whatsapp: string }) => {
-    const whatsapp = String(input?.whatsapp ?? "").replace(/\\D/g, "");
+    const whatsapp = String(input?.whatsapp ?? "").replace(/\D/g, "");
     if (whatsapp.length < 10 || whatsapp.length > 13) {
       throw new Error("Informe um WhatsApp válido com DDD.");
     }
@@ -25,7 +25,7 @@ export const recuperarSenhaPorWhats = createServerFn({ method: "POST" })
       throw new Error("Não foi possível recuperar o acesso agora. Tente novamente.");
     }
 
-    if (!perfil?.id || String(perfil.whatsapp ?? "").replace(/\\D/g, "") !== data.whatsapp) {
+    if (!perfil?.id || String(perfil.whatsapp ?? "").replace(/\D/g, "") !== data.whatsapp) {
       return { ok: false, message: "Não encontramos um cadastro com esse WhatsApp. Confira o número e tente novamente." };
     }
 
